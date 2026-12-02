@@ -1,0 +1,16 @@
+/build/
+/dist/
+/.cache/
+**/入口备份/
+**/安装状态.json
+**/启动目标.json
+**/启动错误.txt
+**/宿主诊断.txt
+**/启动器验证.json
+**/启动交接验证.txt
+*.dll
+*.exe
+*.lnk
+*.nupkg
+*.zip
+*.log

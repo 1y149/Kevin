@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'">
+<title>Codex · 序章 PROLOGUE</title>
+<link rel="icon" href="资源/序章.svg" type="image/svg+xml">
+<link rel="stylesheet" href="资源/序章.css">
+<script src="资源/gsap.min.js" defer></script>
+<script src="资源/口播/口播配置.js" defer></script>
+<script src="资源/序章.js" defer></script>
+</head>
+<body tabindex="-1">
+<main id="stage" aria-label="Codex 序章启动动画">
+  <div class="paper"></div>
+  <div class="registration tl"></div><div class="registration tr"></div><div class="registration bl"></div><div class="registration br"></div>
+  <header class="chrome">
+    <div class="brand"><span class="brand-mark">&gt;_</span><div>CODEX<small>AN OPENING FOR WHAT'S NEXT.</small></div></div>
+    <div class="edition">PROLOGUE <span>序章</span><i></i> PERSONAL EDITION / 01</div>
+    <nav><button id="sound" aria-pressed="true">声音 <span>开</span></button><button id="skip">直接进入 <span>ESC ↗</span></button><button id="close" aria-label="关闭启动动画">×</button></nav>
+  </header>
+  <div class="top-rule"><span>HUMAN INTENT × MACHINE CAPABILITY</span><span id="clock"></span></div>
+  <div class="coordinates"><span>FIG. 01 — A POSSIBILITY ENGINE</span><span>THOUGHT → FORM → REALITY</span></div>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="orbit-label"><span class="dot"></span>IDEAS IN ORBIT<span class="tiny">无限可能，正在成形</span></div>
+  <section class="copy" aria-live="polite" aria-atomic="true">
+    <div id="eyebrow">01 / THE FIRST SPARK</div>
+    <h1 id="headline">一切，从一个<br>想法开始<span class="accent">。</span></h1>
+    <p id="subtitle">EVERYTHING BEGINS WITH AN IDEA.</p>
+    <p id="description">你带来方向。我们一起，让它发生。</p>
+    <p id="descriptionEn">You bring the direction. Together, we make it happen.</p>
+    <button id="begin" class="primary">启动协作 <span>↗</span></button>
+    <div id="keyhint">ENTER / SPACE 确认 <span>·</span> ESC 直接进入 CODEX</div>
+  </section>
+  <aside class="marginal"><span>OPEN A QUESTION.</span><span>MAKE SOMETHING REAL.</span><b>∞</b></aside>
+  <footer>
+    <div class="footer-note"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="status">等待你的第一个想法</span><small id="statusEn">AWAITING YOUR FIRST SPARK</small></div>
+    <div class="sequence"><div class="track"><i id="progress"></i></div><div class="steps"><span class="active">01 唤醒</span><span>02 理解</span><span>03 构建</span><span>04 就绪</span></div></div>
+    <div class="signature">BUILT TO BUILD.<small>与你一起，把下一步变成现实。</small></div>
+  </footer>
+  <section id="opening" aria-label="Codex 开场">
+    <div class="opening-grid"></div><div class="opening-meta">OPENAI / CODEX<span>PERSONAL BOOT SEQUENCE</span></div>
+    <div class="opening-center"><div id="cursor">&gt;<span>_</span></div><div id="opening-word">CODEX</div><p>EVERY GREAT THING BEGINS WITH A PROMPT.</p></div>
+    <div class="opening-bottom">从一个光标，到无限可能。<span>PROLOGUE / 001</span></div>
+  </section>
+  <section id="finale" aria-label="启动就绪">
+    <div class="final-cross">+</div><div class="final-kicker">THE WORKSPACE IS YOURS.</div>
+    <div class="final-word"><span>&gt;_</span> CODEX</div><h2>把下一步，变成现实。</h2><p class="final-translation">LET'S TURN THE NEXT STEP INTO REALITY.</p><div class="final-rule"></div><p>THINK CLEARLY. BUILD BOLDLY. FOLLOW THROUGH.</p>
+    <div class="final-actions"><button id="enter" class="primary">进入 Codex <span>↗</span></button><button id="replay">重播序章 ↺</button></div><div class="final-bottom">人类的方向 × 机器的能力<span>LET'S MAKE IT HAPPEN.</span></div>
+  </section>
+  <div id="wipe"></div>
+  <div class="keydock" aria-label="键盘操作提示"><span data-key="Enter"><kbd>↵ ENTER</kbd> 确认 / 推进</span><span data-key="Space"><kbd>SPACE</kbd> 推进</span><span data-key="Escape"><kbd>ESC</kbd> 直接进入</span><output id="key-feedback" aria-live="polite">KEYBOARD READY</output></div>
+</main>
+</body>
+</html>
