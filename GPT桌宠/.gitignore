@@ -1,0 +1,12 @@
+build/
+dist/
+data/
+node_modules/
+.cache/
+*.zip
+*.exe
+*.dll
+*.log
+*.jsonl
+.env*
+gpt.json

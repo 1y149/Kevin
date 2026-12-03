@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kevin GPT Pet 设置</title>
+<style>
+/* 跟着系统深浅色 */
+:root { --bg: #f6f3ee; --panel: #fff; --ink: #3b2a22; --muted: #8a7a70; --line: #e7dfd5; --accent: #c8792f; --ok: #2f9e5b; --warn: #b07a00; --field: #fffdfa; --hover: #faf5ee; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1f1b18; --panel: #2a2522; --ink: #efe6dd; --muted: #a8998d; --line: #3d3631; --accent: #e09a52; --ok: #5cc184; --warn: #e3b341; --field: #241f1c; --hover: #332c28; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); }
+body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif; color: var(--ink); padding: 14px 16px 20px; }
+h1 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.card h2 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 0; padding: 8px 14px 4px; letter-spacing: .04em; }
+.item { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line); min-height: 42px; }
+.card h2 + .item, .card > .item:first-child, .card h2 + div > .item:first-child, .card > div:first-child > .item:first-child { border-top: none; }
+/* 标签页：一次只看一组设置 */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 6px 12px 7px; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button:focus:not(:focus-visible) { outline: none; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.card[data-tab]:not(.on) { display: none; }
+.item.flash { animation: flash 1.5s ease; }
+@keyframes flash { 0%, 40% { background: color-mix(in srgb, var(--accent) 22%, transparent); } 100% { background: transparent; } }
+.item .label { flex: 1; min-width: 0; }
+.item .label small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.item .ctl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 7px; padding: 4px 11px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=text], select { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+input[type=text] { width: 150px; }
+input[type=range] { width: 150px; accent-color: var(--accent); }
+.val { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* 文字大小旁边的锁：像 PS 改图像大小的锁链。锁着 = 文字跟着人物 */
+.link { padding: 2px 6px; line-height: 0; color: var(--muted); }
+/* 锁按钮和上一行的「还原」一样宽，两根滑块才对得齐（两个平台字体不同，用最小宽度） */
+[data-reset-size], .link { min-width: 52px; }
+.link svg { width: 16px; height: 16px; }
+.srclink { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }   /* 说明文字里的来源链接 */
+.link.on { color: var(--accent); border-color: var(--accent); }
+/* 开关 */
+.switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--line); transition: background .15s; cursor: pointer; }
+.switch span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+/* 三选一 */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: none; border-radius: 0; padding: 3px 10px; background: var(--field); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; }
+.tag { font-size: 11px; padding: 0 7px; border-radius: 9px; background: var(--hover); color: var(--muted); white-space: nowrap; }
+.tag.ok { color: var(--ok); }
+.item .label small.warn { color: #c0392b; }
+.hidden { display: none !important; }
+#toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%; }
+#toast.show { opacity: .92; }
+
+.about p { margin: 0; padding: 9px 14px; border-top: 1px solid var(--line); color: var(--ink); }
+.about p:first-child { border-top: none; }
+.about small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.5; margin-top: 2px; }
+.name-ctl { flex-wrap: wrap; }
+.name-ctl input { width: 140px; }
+input[type=checkbox] { accent-color: var(--accent); }
+.physics-row .ctl { width: 238px; }
+.pet-row { display: block; }   /* 每只一格：标题一行，下面「名字 / 待在 / 在桌面上时」各一行，左边小标签对齐 */
+.pet-head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.pet-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 7px; }
+.pet-line .k { width: 72px; flex-shrink: 0; color: var(--muted); font-size: 12px; }
+.pet-line input[type=text] { width: 140px; }
+.pet-line .push { margin-left: auto; }
+.pet-other { color: var(--muted); font-size: 11.5px; font-weight: normal; }
+.physics-row input[type=range] { flex: 1; min-width: 70px; width: auto; }
+.physics-row .val { width: 58px; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 510px) {
+  body { padding: 12px; }
+  .tabs button { padding: 6px 9px; }
+  .item { flex-wrap: wrap; gap: 8px; }
+  .item .label { flex-basis: 100%; }
+  .item .ctl { max-width: 100%; }
+  .physics-row .ctl { width: 100%; }
+}
+</style></head>
+<body>
+<h1>Kevin GPT Pet 设置</h1>
+<div class="sub" id="version"></div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="look">外观</button><button data-tab="physics">互动</button><button data-tab="pets">位置与多开</button><button data-tab="claude">接入 Codex / ChatGPT</button><button data-tab="general">通用</button><button data-tab="about">关于</button>
+</nav>
+
+<div class="card" data-tab="look">
+  <div id="quotaStyle" hidden></div>
+  <div class="item"><div class="label">人物大小</div>
+    <div class="ctl"><input type="range" id="size" min="0.6" max="1.6" step="0.01"><span class="val" id="sizeVal"></span><button data-reset-size>还原</button></div></div>
+  <div class="item"><div class="label">文字大小<small id="textNote">名牌、气泡、额度的字；锁着时跟人物一样大</small></div>
+    <div class="ctl"><input type="range" id="textSize" min="0.6" max="1.6" step="0.01"><span class="val" id="textSizeVal"></span>
+      <button class="link" id="textLink" title="锁着时文字跟着人物大小"></button></div></div>
+</div>
+<div class="card" data-tab="look">
+  <div class="item"><div class="label">显示名字</div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="showName" aria-label="显示名字"><span></span></label></div></div>
+  <div class="item"><div class="label"><label for="customName">自定义名字</label><small>最多 20 个字，留空用默认名字</small></div>
+    <div class="ctl name-ctl"><input type="text" id="customName" maxlength="20" placeholder="GPT" autocomplete="off"><button id="saveName" disabled>保存</button><button id="resetName" disabled>还原</button></div></div>
+  <div class="item"><div class="label">背景光晕<small>「自动」在深色模式下不显示</small></div>
+    <div class="ctl"><div class="seg" id="aura"><button data-v="auto">自动</button><button data-v="on">始终显示</button><button data-v="off">关闭</button></div></div></div>
+</div>
+
+<div class="card" data-tab="physics">
+  <h2>Q 弹</h2>
+  <div class="item"><div class="label">Q 弹<small>点她、落地时贴着地面往下压扁再弹回来，只上下压；落得越快压得越深</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="clickBounce" aria-label="Q 弹"><span></span></label></div></div>
+  <div class="item physics-row"><div class="label"><label for="elasticity">Q 弹幅度</label><small>点击和落地一起变；100% 和 dsh-pet 一样，0 不压</small></div><div class="ctl"><input type="range" id="elasticity" data-physics="elasticity"><output class="val" id="elasticityVal" for="elasticity"></output></div></div>
+  <div class="item"><div class="label">碰边动作<small>扔出去撞到边框时偶尔撞头、摔倒或趴地；点她会扶她起来</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="tumbleActions" aria-label="碰边动作"><span></span></label></div></div>
+</div>
+<div class="card" data-tab="physics">
+  <h2>拖拽和抛掷</h2>
+  <div class="item"><div class="label">弹性跟手<small>快速松手能把她扔出去；关闭后直接跟手</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="physicsEnabled" aria-label="拖拽与抛掷"><span></span></label></div></div>
+  <div class="item physics-row"><div class="label"><label for="throwPower">力度</label><small>越大跟得越紧、飞得越快</small></div><div class="ctl"><input type="range" id="throwPower" data-physics="throwPower"><output class="val" id="throwPowerVal" for="throwPower"></output></div></div>
+  <div class="item physics-row"><div class="label"><label for="gravity">重力</label><small>0 为无重力</small></div><div class="ctl"><input type="range" id="gravity" data-physics="gravity"><output class="val" id="gravityVal" for="gravity"></output></div></div>
+  <div class="item physics-row"><div class="label"><label for="restitution">反弹</label><small>碰到边框后保留多少速度</small></div><div class="ctl"><input type="range" id="restitution" data-physics="restitution"><output class="val" id="restitutionVal" for="restitution"></output></div></div>
+  <div class="item physics-row"><div class="label"><label for="groundFriction">地面摩擦</label><small>落地后多快停下</small></div><div class="ctl"><input type="range" id="groundFriction" data-physics="groundFriction"><output class="val" id="groundFrictionVal" for="groundFriction"></output></div></div>
+  <div class="item"><div class="label">顶部反弹<small>关闭后碰顶就停住、自然落下</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="ceilingBounce" aria-label="顶部反弹"><span></span></label></div></div>
+  <div class="item"><div class="label">恢复默认手感<small>这一组全部还原（不含 Q 弹幅度）</small></div><div class="ctl"><button id="resetPhysics">恢复默认</button></div></div>
+</div>
+<div class="card" data-tab="physics">
+  <h2>闲着时</h2>
+  <div class="item"><div class="label">随机小动作<small>不会打断干活、拖动或手动点播</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="idleEnabled" aria-label="随机小动作"><span></span></label></div></div>
+  <div class="item"><div class="label">活跃程度<small>大约每 90 / 45 / 20 秒一次</small></div><div class="ctl"><div class="seg" id="idleFrequency"><button data-v="quiet">安静</button><button data-v="normal">标准</button><button data-v="lively">活泼</button></div></div></div>
+</div>
+
+<div class="card" data-tab="pets">
+  <div id="pets"></div>
+  <div class="item"><div class="label">再来一只<small id="petsNote"></small></div>
+    <div class="ctl"><button data-add-pet="claude">放在 Codex / ChatGPT 窗口里</button><button data-add-pet="desktop">放在桌面上</button></div></div>
+</div>
+<div class="card" data-tab="pets">
+  <div class="item hidden" data-only="deskLayer"><div class="label">待在桌面上时<small>所有桌宠一起；有东西全屏（视频、放映、游戏）时让开，退出全屏后回来</small></div>
+    <div class="ctl"><div class="seg" id="deskLayer"><button data-v="top">始终最上面</button><button data-v="yield">全屏时让开</button><button data-v="normal">不置顶</button></div></div></div>
+</div>
+<div class="card" data-tab="pets">
+  <div class="item"><div class="label">说明<small>每只都一样：名字、大小、待在哪、闲着做什么各管各的，右键哪只打开的就是哪只的设置；菜单里的「退出」只走那一只，托盘的「全部退出」大家一起走、下次一起回来。快捷键、系统通知、鼠标穿透和「待在桌面上时」所有桌宠共用。</small></div></div>
+</div>
+<div class="card" data-tab="claude">
+  <h2>接入</h2>
+  <div id="integrations"></div>
+</div>
+<div class="card" data-tab="claude">
+  <div class="item"><div class="label">运行方式<small id="runNote"></small></div>
+    <div class="ctl"><div class="seg" id="runMode"><button data-v="claude">跟着 Codex / ChatGPT</button><button data-v="standalone">独立运行</button></div></div></div>
+</div>
+<div class="card" data-tab="claude">
+  <h2>系统通知 · 所有桌宠共用</h2>
+  <div class="item"><div class="label">任务完成或出错<small>Codex 一轮干完时；中断不提醒</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="notifyResults" aria-label="任务完成或出错通知"><span></span></label></div></div>
+  <div class="item"><div class="label">等你授权或回答</div><div class="ctl"><label class="switch"><input type="checkbox" data-key="notifyWaiting" aria-label="等待授权或回答通知"><span></span></label></div></div>
+  <div class="item"><div class="label">只在 Codex / ChatGPT 不在前台时<small>正用着 Codex / ChatGPT 时不打扰；系统勿扰也会挡住通知</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="notifyBackgroundOnly" aria-label="仅在后台通知"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="general">
+  <div class="item hidden" data-only="hotkeys"><div class="label">隐藏 / 显示的快捷键（所有桌宠一起）<small id="hotkeyNote">按一下藏起来，再按一下出来；也可以双击托盘图标叫她出来</small></div>
+    <div class="ctl"><select id="hideHotkey" aria-label="隐藏快捷键"></select></div></div>
+  <div class="item hidden" data-only="clickThrough"><div class="label">鼠标穿透（所有桌宠一起）<small>点击直接落到后面的窗口；开着时右键菜单也打不开，要从托盘菜单里关</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="clickThrough" aria-label="鼠标穿透"><span></span></label></div></div>
+  <div class="item"><div class="label">文件夹<small>角色素材（动画视频、立绘）、设置和日志</small></div>
+    <div class="ctl"><button data-action="openCharacters">角色</button><button data-action="openData">数据和日志</button></div></div>
+</div>
+
+<div class="card" data-tab="about">
+  <div class="item"><div class="label">自动检查更新<small>一天最多一次，只向 GitHub 问最新版本号；不上传任何数据，不自动下载</small></div><div class="ctl"><label class="switch"><input type="checkbox" data-key="checkUpdates" aria-label="自动检查更新"><span></span></label></div></div>
+  <div class="item"><div class="label">当前版本 <span id="currentVersion"></span><small id="updateNote">还没检查过</small></div>
+    <div class="ctl"><button id="openRelease" class="hidden" data-action="openRelease">打开下载页</button><button id="checkNow">现在检查</button></div></div>
+</div>
+<div class="card about" data-tab="about"><p><b>Kevin GPT Pet</b><small>这个形象代表 GPT。跟随当前 Codex / ChatGPT 桌面窗口，以本机聊天事件驱动工作姿态。</small></p><p>角色素材<small>依据用户参考图，AI辅助绘制12个独立姿态；配合呼吸、摇摆和弹跳。</small></p><p>开源来源<small>运行框架 claudia-pet / CrossPet（MIT）；物理参考 dsh-pet；事件读取方式参考 Desktop_Ash（MIT）。许可证随源码保留。</small></p></div>
+
+<div id="toast"></div>
+
+<script src="text-size.js"></script>
+<script>
+// 和外壳（Windows 的 WebView2 / Linux 的 WebKitGTK）通信：页面发 {cmd, ...}，外壳改完设置后调 setState(state) 把最新状态推回来
+const post = msg => window.chrome?.webview?.postMessage(msg)
+const $ = id => document.getElementById(id)
+let state = null
+const deskLayerSeg = $('deskLayer')   // 「待在桌面上时」2026-11-27 起所有桌宠共用，单独一行放在名单外面
+function physicsLabel(el) {
+  const n = +el.value
+  const base = state?.physicsRanges?.elasticity?.default   // Q 弹幅度按默认值算百分比：默认就是 100%
+  $(el.id + 'Val').textContent = el.id === 'gravity' ? n : el.id === 'elasticity' ? (base ? Math.round(n / base * 100) + '%' : n.toFixed(2)) : n.toFixed(el.id === 'groundFriction' ? 1 : 2)
+}
+for (const el of document.querySelectorAll('[data-physics]')) {
+  el.oninput = () => physicsLabel(el)
+  el.onchange = () => post({ cmd: 'set', key: el.id, value: +el.value })
+}
+$('resetPhysics').onclick = () => post({ cmd: 'resetPhysics' })
+
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('show')
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2200)
+}
+
+// 检查更新（外壳的 UpdateCheck.cs / update.py）：s.update = {latest, newer, url, checkedAt（秒）, error, checking}
+let checkClickedAt = 0, checkSeenAt = 0   // 点了「现在检查」：负责人问完（checkedAt 变了）或 20 秒后才不再显示「正在检查」
+function showUpdate(s) {
+  const u = s.update || {}, note = $('updateNote')
+  $('currentVersion').textContent = s.appVersion || ''
+  if (u.checkedAt !== checkSeenAt) checkClickedAt = 0
+  const checking = u.checking || (checkClickedAt && Date.now() - checkClickedAt < 20000)
+  const when = u.checkedAt ? new Date(u.checkedAt * 1000).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+  note.textContent = checking ? '正在检查…'
+    : u.newer ? `有新版本 ${u.latest}，可以去下载页看看`
+    : u.error && u.checkedAt ? `上次检查没成（${when}）：${u.error}`
+    : u.latest ? `已是最新版本（${when} 检查）`
+    : '还没检查过'
+  note.classList.toggle('warn', !checking && !!u.newer)
+  $('openRelease').classList.toggle('hidden', !u.newer)
+  $('checkNow').disabled = !!checking
+}
+$('checkNow').onclick = () => {
+  checkClickedAt = Date.now(); checkSeenAt = state?.update?.checkedAt || 0
+  if (state) showUpdate(state)
+  post({ cmd: 'action', name: 'checkUpdate' })
+  setTimeout(() => { if (state) showUpdate(state) }, 20500)   // 一直没等到结果：恢复按钮
+}
+function setState(s) {
+  state = s
+  $('version').textContent = `版本 ${s.version}`
+  const character = s.characters?.find(c => c.id === s.character)
+  if (document.activeElement !== $('customName')) $('customName').value = character?.custom || ''
+  $('customName').placeholder = character?.defaultName || 'GPT'
+  $('saveName').disabled = $('resetName').disabled = !s.character
+  if (document.activeElement !== $('size')) $('size').value = s.size
+  $('sizeVal').textContent = Math.round(s.size * 100) + '%'
+  // 文字大小：锁着时显示的就是人物大小（规则在 text-size.js）
+  const linked = s.textLinked !== false, text = TextSize.effectiveText(s.size, s.textSize, s.textLinked)
+  if (document.activeElement !== $('textSize')) $('textSize').value = text
+  $('textSizeVal').textContent = Math.round(text * 100) + '%'
+  showLink(linked)
+  for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
+  showUpdate(s)
+  for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
+  for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
+  for (const b of $('quotaStyle').children) b.classList.toggle('on', b.dataset.v === (s.quotaStyle || 'text'))
+  for (const b of $('runMode').children) b.classList.toggle('on', b.dataset.v === (s.runMode || 'claude'))
+  for (const b of deskLayerSeg.children) {
+    b.classList.toggle('on', b.dataset.v === (s.deskLayer || 'yield'))
+    b.classList.toggle('hidden', !!s.deskLayers && !s.deskLayers.includes(b.dataset.v))   // Linux 没有「不置顶」
+  }
+  $('runNote').textContent = s.runMode === 'standalone'
+    ? '双击程序就出来，不需要 Codex / ChatGPT；Codex / ChatGPT 关了也不走，从菜单退出才走。选了「待在 Codex / ChatGPT 窗口里」而 Codex / ChatGPT 没开时，先待在桌面上。工作姿态由已接入的本聊天本地事件驱动'
+    : 'Codex / ChatGPT 打开时出来，Codex / ChatGPT 关了就一起退出；Codex / ChatGPT 没开时自己打开，30 秒后退出'
+  if (s.hotkeys) {
+    $('hideHotkey').replaceChildren(...s.hotkeys.map(h => new Option(h.label, h.id, false, h.id === s.hideHotkey)))
+    const n = $('hotkeyNote')
+    n.textContent = s.hotkeyFailed ? '这个快捷键被别的程序占用了，换一个试试' : (s.hotkeyHint || '按一下藏起来，再按一下出来；也可以双击托盘图标叫她出来')
+    n.classList.toggle('warn', !!s.hotkeyFailed)
+  }
+  for (const el of document.querySelectorAll('[data-physics]')) {
+    const range = s.physicsRanges?.[el.id]   // 范围、步长由后端发来（三端共用 web/physics.json），要先于数值设好
+    if (range) { el.min = range.min; el.max = range.max; el.step = range.step }
+    const value = s.physics?.[el.id]
+    if (document.activeElement !== el && value != null) el.value = value
+    physicsLabel(el)
+    el.disabled = el.id === 'elasticity' ? s.clickBounce === false : !s.physicsEnabled   // Q 弹幅度归「Q 弹」开关管
+  }
+  document.querySelector('[data-key="ceilingBounce"]').disabled = !s.physicsEnabled
+  const idleOn = s.idleEnabled !== false
+  for (const b of $('idleFrequency').children) { b.classList.toggle('on', b.dataset.v === (s.idleFrequency || 'normal')); b.disabled = !idleOn }
+  renderIntegrations(s.integrations)
+  renderPets(s.pets, s.maxPets)
+}
+
+// 多开：每一只一行 { id, index, self, name, mode }。改的是别的那只时，外壳把指令转交给它，过一两秒这一页会自己刷新
+function renderPets(list, max) {
+  if (!list) return
+  const editing = document.activeElement?.dataset?.petName   // 正在改名字的那一行不重画，免得打到一半被清掉
+  const full = list.length >= (max || 5)
+  for (const b of document.querySelectorAll('[data-add-pet]')) b.disabled = full
+  $('petsNote').textContent = full ? `已经有 ${list.length} 只了，最多 ${max} 只` : `现在 ${list.length} 只，最多 ${max} 只；每多一只大约多占一百多兆内存`
+  const rows = list.map(p => {
+    const old = editing === p.id && document.querySelector(`.pet-row[data-pet="${p.id}"]`)
+    if (old) return old
+    const row = document.createElement('div'); row.className = 'item pet-row'; row.dataset.pet = p.id
+    row.innerHTML = `<div class="pet-head"><span></span></div>
+      <div class="pet-line"><span class="k">名字</span><input type="text" maxlength="20" placeholder="claudia" autocomplete="off"><button data-p="rename">改名</button></div>
+      <div class="pet-line"><span class="k">待在</span><div class="seg"><button data-v="claude">Codex / ChatGPT 窗口里</button><button data-v="desktop">桌面上</button></div><button class="push" data-p="dismiss">送走</button></div>`
+    // 名字只在输入框里出现一次（原来标题里也写一遍，窄的时候折成两行，2026-11-27 重排）
+    row.querySelector('.pet-head span').textContent = `第 ${p.index} 只`
+    const tag = document.createElement('span')
+    if (p.self) { tag.className = 'tag ok'; tag.textContent = '就是这一只' }
+    else if (p.online === false) { tag.className = 'pet-other'; tag.textContent = '还在出来的路上…' }   // 还没连上第一只（刚加的、正在启动）
+    else { tag.className = 'pet-other'; tag.textContent = '它的其他设置在它自己的右键菜单里' }
+    row.querySelector('.pet-head').appendChild(tag)
+    const input = row.querySelector('input'); input.value = p.name || ''; input.dataset.petName = p.id
+    const send = (action, value) => post({ cmd: 'pet', id: p.id, action, value })
+    const rename = () => { send('rename', input.value.trim()); input.blur(); toast('名字已改') }
+    row.querySelector('[data-p=rename]').onclick = rename
+    input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); rename() } }
+    for (const b of row.querySelector('.seg').children) {
+      // Linux 版没有 GNOME 扩展时跟不了 Codex / ChatGPT 窗口（外壳报 claudeWindow: false）：这个选项先置灰，她都待在桌面上
+      if (b.dataset.v === 'claude' && state?.claudeWindow === false) { b.disabled = true; b.title = '要先在「接入 Codex / ChatGPT」里接入 GNOME 扩展，注销重新登录后才能待在 Codex / ChatGPT 窗口里' }
+      b.classList.toggle('on', b.dataset.v === p.mode || state?.claudeWindow === false && b.dataset.v === 'desktop')
+      b.onclick = () => { if (b.dataset.v !== p.mode) { send('mode', b.dataset.v); toast(b.dataset.v === 'desktop' ? '挪到桌面上' : '挪回 Codex / ChatGPT 窗口里') } }
+    }
+    const bye = row.querySelector('[data-p=dismiss]')
+    bye.onclick = () => { bye.disabled = true; send('dismiss'); toast(p.self ? '那我先走啦' : '已送走') }   // 每只都能送走（2026-11-27 起平级）
+    return row
+  })
+  $('pets').replaceChildren(...rows)
+}
+for (const b of document.querySelectorAll('[data-add-pet]')) b.onclick = () => { b.disabled = true; post({ cmd: 'pet', action: 'add', value: b.dataset.addPet }); toast('再来一只…') }
+
+// 接入 Codex / ChatGPT：每一项 { id, label, note, installed, detail }，外壳自己改配置（不跑任何脚本）
+function renderIntegrations(list) {
+  if (!list) return
+  $('integrations').replaceChildren(...list.map(i => {
+    const row = document.createElement('div'); row.className = 'item'
+    row.innerHTML = `<div class="label"></div><div class="ctl"><span class="tag"></span><button data-i="install"></button><button data-i="uninstall">撤销</button></div>`
+    row.querySelector('.label').textContent = i.label
+    const shown = i.detail || i.note
+    if (shown) { const n = document.createElement('small'); n.textContent = shown; if (i.warn) n.className = 'warn'; row.querySelector('.label').appendChild(n) }
+    const tag = row.querySelector('.tag')
+    tag.textContent = i.installed ? '已接入' : '未接入'
+    tag.classList.toggle('ok', !!i.installed)
+    if (i.readonly) { row.querySelectorAll('button').forEach(b => b.remove()); return row }
+    const install = row.querySelector('[data-i=install]'); install.textContent = i.installed ? '重新接入' : '接入'
+    const uninstall = row.querySelector('[data-i=uninstall]'); uninstall.disabled = !i.installed
+    for (const b of [install, uninstall]) b.onclick = () => {
+      b.disabled = true; toast(`正在${b.dataset.i === 'install' ? '接入' : '撤销'} ${i.label}…`)
+      post({ cmd: 'integrate', target: i.id, action: b.dataset.i })
+    }
+    return row
+  }))
+}
+
+// 外壳做完一件事后的提示（接入结果等）
+function notice(text) { toast(text) }
+
+for (const el of document.querySelectorAll('input[data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
+for (const b of $('aura').children) b.onclick = () => post({ cmd: 'set', key: 'aura', value: b.dataset.v })
+for (const b of $('quotaStyle').children) b.onclick = () => post({ cmd: 'set', key: 'quotaStyle', value: b.dataset.v })
+for (const b of $('runMode').children) b.onclick = () => post({ cmd: 'set', key: 'runMode', value: b.dataset.v })
+for (const b of deskLayerSeg.children) b.onclick = () => post({ cmd: 'set', key: 'deskLayer', value: b.dataset.v })
+for (const b of document.querySelectorAll('[data-action]')) b.onclick = () => post({ cmd: 'action', name: b.dataset.action })
+// 锁链图标：锁着 = 两节扣在一起；解开 = 断开
+const LINK_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1a2.5 2.5 0 01-3.5-3.5l1-1"/></svg>'
+const LINK_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1a2.5 2.5 0 01-3.5-3.5l1-1M3 3l1.5 1.5M13 13l-1.5-1.5"/></svg>'
+function showLink(linked) {
+  const b = $('textLink'); b.innerHTML = linked ? LINK_ON : LINK_OFF; b.classList.toggle('on', linked)
+  b.title = linked ? '锁着：文字跟着人物大小。点一下解开，单独调文字' : '已解开：文字单独调。点一下锁上，文字回到和人物一样大'
+}
+const pct = v => Math.round(v * 100) + '%'
+$('size').oninput = () => {
+  const v = +$('size').value
+  $('sizeVal').textContent = pct(v)
+  if (state?.textLinked !== false) { $('textSize').value = v; $('textSizeVal').textContent = pct(v) }   // 锁着：文字滑块跟着动
+  post({ cmd: 'set', key: 'size', value: v })
+}
+// 单独拖文字：外壳收到 textSize 就记为解锁
+$('textSize').oninput = () => {
+  const v = +$('textSize').value
+  $('textSizeVal').textContent = pct(v); showLink(false)
+  if (state) state.textLinked = false
+  post({ cmd: 'set', key: 'textSize', value: v })
+}
+// 点锁：锁着时解开（文字先等于当前人物大小，看着不变）；解开时锁上（文字回到和人物一样）
+// 外壳收到大小、文字大小不再整页重推（拖滑块时每一下都会来，2026-11-27）：解锁这一下自己改图标
+$('textLink').onclick = () => {
+  if (state?.textLinked === false) return post({ cmd: 'set', key: 'textLinked', value: true })
+  if (state) state.textLinked = false
+  showLink(false)
+  post({ cmd: 'set', key: 'textSize', value: +$('size').value })
+}
+// 还原：人物、文字都回 100%，并锁上
+document.querySelector('[data-reset-size]').onclick = () => { post({ cmd: 'set', key: 'size', value: 1 }); post({ cmd: 'set', key: 'textLinked', value: true }) }
+for (const b of $('idleFrequency').children) b.onclick = () => post({ cmd: 'set', key: 'idleFrequency', value: b.dataset.v })
+function saveCustomName(reset = false) {
+  if (!state?.character) return
+  const name = reset ? '' : $('customName').value.trim()
+  $('customName').value = name
+  post({cmd:'rename', id:state.character, name})
+}
+$('saveName').onclick = () => saveCustomName()
+$('resetName').onclick = () => saveCustomName(true)
+$('customName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveCustomName() } }
+$('hideHotkey').onchange = () => post({ cmd: 'set', key: 'hideHotkey', value: $('hideHotkey').value })
+
+// 标签页：记住上次看的是哪一页（存不下也没关系）
+const OLD_TABS = { quota: 'look', daily: 'physics' }   // 2026-11-27 并掉的两页：记住的、外壳点名的都换到新位置
+function showTab(tab) {
+  tab = OLD_TABS[tab] || tab
+  if (!document.querySelector(`.card[data-tab="${tab}"]`)) tab = 'look'
+  for (const el of document.querySelectorAll('[data-tab]')) el.classList.toggle('on', el.dataset.tab === tab)
+  try { localStorage.setItem('claudia-settings-tab', tab) } catch {}
+}
+for (const b of $('tabs').children) b.onclick = () => showTab(b.dataset.tab)
+let lastTab = null
+try { lastTab = localStorage.getItem('claudia-settings-tab') } catch {}
+showTab(lastTab || 'look')
+
+post({ cmd: 'get' })
+</script>
+</body></html>
