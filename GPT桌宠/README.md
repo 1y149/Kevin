@@ -9,9 +9,9 @@ Windows 上的白发紫瞳 GPT 形象桌宠，支持拖拽、抛掷、摸头安�
 ## 下载与运行
 
 - [下载 Kevin GPT Pet v1.0.0](https://github.com/1y149/Kevin/releases/tag/kevin-gpt-pet-v1.0.0)
-- [观看约 69 秒功能演示](https://github.com/1y149/Kevin/releases/download/kevin-gpt-pet-v1.0.0/Kevin-GPT%E6%A1%8C%E5%AE%A0-%E6%BC%94%E7%A4%BA.mp4)
+- [观看约 69 秒功能演示](https://github.com/1y149/Kevin/releases/download/kevin-gpt-pet-v1.0.0/Kevin-GPT-Pet-Demo.mp4)
 
-从上述专属 Release 下载 `Kevin-GPT桌宠-v1.0.0-Windows-x64.zip` 和 `SHA256SUMS.txt`，完整解压后双击 **启动Kevin GPT桌宠.cmd**。不要只拿出 EXE；角色、网页、图标和 WebView2 依赖需要一起保留。
+从上述专属 Release 下载 `Kevin-GPT-Pet-v1.0.0-Windows-x64.zip` 和 `SHA256SUMS.txt`，完整解压后双击 **启动Kevin GPT桌宠.cmd**。不要只拿出 EXE；角色、网页、图标和 WebView2 依赖需要一起保留。
 
 Windows x64、.NET Framework 4.8、Microsoft Edge WebView2 Runtime。Windows 11 通常已具备；程序会检查 WebView2 是否存在。
 
